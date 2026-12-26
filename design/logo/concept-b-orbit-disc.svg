@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>AetherBot Concept B - Aether Orbit Disc</title>
+  <path fill="#111114" fill-rule="evenodd" d="
+    M128 24 A104 104 0 1 0 128 232 A104 104 0 1 0 128 24 Z
+    M106 83 L184 128 L106 173 Z
+    M128 52 A76 76 0 0 1 200 104 L182 110 A58 58 0 0 0 128 70 Z
+    M128 204 A76 76 0 0 1 56 152 L74 146 A58 58 0 0 0 128 186 Z
+  "/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512">
+  <title>AetherBot App Icon - Aether Orbit Disc</title>
+  <rect width="256" height="256" rx="56" fill="#0B0B0F"/>
+  <path fill="#F5A623" fill-rule="evenodd" d="
+    M128 32 A96 96 0 1 0 128 224 A96 96 0 1 0 128 32 Z
+    M108 86 L180 128 L108 170 Z
+    M128 58 A70 70 0 0 1 194 106 L178 111 A54 54 0 0 0 128 74 Z
+    M128 198 A70 70 0 0 1 62 150 L78 145 A54 54 0 0 0 128 182 Z
+  "/>
+</svg>
+

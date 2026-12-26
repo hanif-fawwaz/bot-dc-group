@@ -2,14 +2,19 @@ import React, { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   Activity,
+  ArrowLeft,
+  ArrowUpToLine,
   BarChart2,
   BookOpen,
-  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
+  ExternalLink,
   Folder,
+  FolderPlus,
   Home,
+  ImagePlus,
   Pause,
   Play,
   Plus,
@@ -19,111 +24,49 @@ import {
   Shield,
   Shuffle,
   Trash2,
+  Upload,
   Volume2,
   X,
 } from "lucide-react";
 
 const YT_MUSIC_PICKS = [
-  {
-    id: "ytm-1",
-    title: "Resonance",
-    artist: "HOME",
-    source: "YT Music",
-    duration: "03:32",
-    seconds: 212,
-    gradient: "linear-gradient(135deg, #8b5cf6, #4c1d95)",
-  },
-  {
-    id: "ytm-2",
-    title: "Nightcall",
-    artist: "Kavinsky",
-    source: "YT Music",
-    duration: "04:18",
-    seconds: 258,
-    gradient: "linear-gradient(135deg, #f59e0b, #b45309)",
-  },
-  {
-    id: "ytm-3",
-    title: "After Dark",
-    artist: "Mr.Kitty",
-    source: "YT Music",
-    duration: "04:19",
-    seconds: 259,
-    gradient: "linear-gradient(135deg, #ec4899, #7c3aed)",
-  },
-  {
-    id: "ytm-4",
-    title: "Instant Crush",
-    artist: "Daft Punk",
-    source: "YT Music",
-    duration: "05:37",
-    seconds: 337,
-    gradient: "linear-gradient(135deg, #6366f1, #312e81)",
-  },
+  { id: "ytm-1", title: "Resonance", artist: "HOME", source: "YT Music", duration: "03:32", seconds: 212 },
+  { id: "ytm-2", title: "Nightcall", artist: "Kavinsky", source: "YT Music", duration: "04:18", seconds: 258 },
+  { id: "ytm-3", title: "After Dark", artist: "Mr.Kitty", source: "YT Music", duration: "04:19", seconds: 259 },
+  { id: "ytm-4", title: "Instant Crush", artist: "Daft Punk", source: "YT Music", duration: "05:37", seconds: 337 },
 ];
 
 const YT_MUSIC_RECOMMENDATIONS = [
-  {
-    id: "rec-1",
-    title: "Tech Noir",
-    artist: "Gunship",
-    source: "YT Music",
-    reason: "Mirip dengan Midnight City",
-    duration: "04:57",
-    seconds: 297,
-    gradient: "linear-gradient(135deg, #7c3aed, #db2777)",
-  },
-  {
-    id: "rec-2",
-    title: "Running in the Night",
-    artist: "FM-84",
-    source: "YT Music",
-    reason: "Satu genre Synthwave",
-    duration: "04:30",
-    seconds: 270,
-    gradient: "linear-gradient(135deg, #f59e0b, #7c3aed)",
-  },
-  {
-    id: "rec-3",
-    title: "Sunset",
-    artist: "The Midnight",
-    source: "YT Music",
-    reason: "Sering diputar setelah M83",
-    duration: "04:35",
-    seconds: 275,
-    gradient: "linear-gradient(135deg, #fb923c, #db2777)",
-  },
-  {
-    id: "rec-4",
-    title: "A Real Hero",
-    artist: "College & Electric Youth",
-    source: "YT Music",
-    reason: "Rekomendasi Radio YT Music",
-    duration: "04:27",
-    seconds: 267,
-    gradient: "linear-gradient(135deg, #6366f1, #10b981)",
-  },
+  { id: "rec-1", title: "Tech Noir", artist: "Gunship", source: "YT Music", reason: "Mirip dengan Midnight City", duration: "04:57", seconds: 297 },
+  { id: "rec-2", title: "Running in the Night", artist: "FM-84", source: "YT Music", reason: "Satu genre Synthwave", duration: "04:30", seconds: 270 },
+  { id: "rec-3", title: "Sunset", artist: "The Midnight", source: "YT Music", reason: "Sering diputar setelah M83", duration: "04:35", seconds: 275 },
+  { id: "rec-4", title: "A Real Hero", artist: "College & Electric Youth", source: "YT Music", reason: "Radio YT Music", duration: "04:27", seconds: 267 },
 ];
 
 const INITIAL_PLAYLISTS = [
-  {
-    id: "pl-1",
-    name: "Chill Lo-Fi Study",
-    count: 18,
-    gradient: "linear-gradient(135deg, #7c3aed, #4c1d95)",
-  },
-  {
-    id: "pl-2",
-    name: "Gaming Synthwave Mix",
-    count: 24,
-    gradient: "linear-gradient(135deg, #f59e0b, #b45309)",
-  },
-  {
-    id: "pl-3",
-    name: "Late Night Acoustic",
-    count: 12,
-    gradient: "linear-gradient(135deg, #ec4899, #7c3aed)",
-  },
+  { id: "pl-1", name: "Chill Lo-Fi Study", cover: null, tracks: YT_MUSIC_PICKS.slice(0, 2) },
+  { id: "pl-2", name: "Gaming Synthwave Mix", cover: null, tracks: YT_MUSIC_PICKS.slice(1, 4) },
+  { id: "pl-3", name: "Late Night Acoustic", cover: null, tracks: [YT_MUSIC_RECOMMENDATIONS[3]] },
+];
+
+const SEARCH_MIXES = [
+  { id: "mix-1", title: "Synthwave Night Mix", sub: "M83, Kavinsky, Gunship", count: 4 },
+  { id: "mix-2", title: "Focus & Lo-Fi Mix", sub: "HOME, College, FM-84", count: 4 },
+  { id: "mix-3", title: "Late Night Drive", sub: "Mr.Kitty, The Midnight", count: 3 },
+  { id: "mix-4", title: "Electronic Essentials", sub: "Daft Punk & friends", count: 3 },
+];
+
+const TOP_10_SAMPLE = [
+  { id: "top-1", title: "Midnight City", artist: "M83", source: "YT Music", duration: "03:54", seconds: 234 },
+  { id: "top-2", title: "After Dark", artist: "Mr.Kitty", source: "YT Music", duration: "04:19", seconds: 259 },
+  { id: "top-3", title: "Resonance", artist: "HOME", source: "YT Music", duration: "03:32", seconds: 212 },
+  { id: "top-4", title: "Nightcall", artist: "Kavinsky", source: "YT Music", duration: "04:18", seconds: 258 },
+  { id: "top-5", title: "Instant Crush", artist: "Daft Punk", source: "YT Music", duration: "05:37", seconds: 337 },
+  { id: "top-6", title: "Tech Noir", artist: "Gunship", source: "YT Music", duration: "04:57", seconds: 297 },
+  { id: "top-7", title: "Running in the Night", artist: "FM-84", source: "YT Music", duration: "04:30", seconds: 270 },
+  { id: "top-8", title: "Sunset", artist: "The Midnight", source: "YT Music", duration: "04:35", seconds: 275 },
+  { id: "top-9", title: "A Real Hero", artist: "College & Electric Youth", source: "YT Music", duration: "04:27", seconds: 267 },
+  { id: "top-10", title: "Veridis Quo", artist: "Daft Punk", source: "YT Music", duration: "05:45", seconds: 345 },
 ];
 
 const EQ_BANDS = ["60Hz", "150Hz", "400Hz", "1kHz", "2.4kHz", "15kHz"];
@@ -137,33 +80,53 @@ const SETUP_STEPS = [
   {
     id: "step-1",
     title: "1. Buat Bot & Salin Token di Discord Developer Portal",
-    desc: "Buka discord.com/developers/applications, klik New Application, masuk ke tab Bot, lalu klik Reset Token dan salin token bot Anda.",
+    desc: "Klik link di bawah, pilih New Application, masuk ke tab Bot, lalu klik Reset Token dan salin token bot Anda.",
+    actionType: "link",
+    actionUrl: "https://discord.com/developers/applications",
+    actionLabel: "discord.com/developers/applications",
   },
   {
     id: "step-2",
     title: "2. Aktifkan Privileged Gateway Intents",
-    desc: "Di halaman Bot yang sama, aktifkan Message Content Intent dan Server Members Intent, lalu klik Save Changes agar bot bisa membaca perintah dan status voice.",
+    desc: "Di halaman Bot yang sama, aktifkan Message Content Intent dan Server Members Intent, lalu klik Save Changes.",
   },
   {
     id: "step-3",
     title: "3. Undang Bot ke Server Discord Anda",
-    desc: "Buka menu OAuth2 -> URL Generator, centang scope bot dan applications.commands, pilih permission Connect, Speak, Send Messages, dan Embed Links, lalu buka URL tersebut.",
+    desc: "Buka OAuth2 -> URL Generator, centang scope bot dan applications.commands, pilih Connect, Speak, Send Messages, dan Embed Links.",
   },
   {
     id: "step-4",
     title: "4. Simpan Token & Target Channel di AetherBot",
-    desc: "Masukkan Token Bot, nama Server, dan Voice Channel (misalnya #musik-chill) ke menu Bot Config. Data disimpan lokal di perangkat Anda.",
+    desc: "Masukkan Token Bot, nama Server, dan Voice Channel (misalnya #musik-chill) ke menu Bot Config.",
     actionType: "config",
     actionLabel: "Buka Bot Config",
   },
   {
     id: "step-5",
-    title: "5. Masuk Voice Channel, Nyalakan Bot & Putar Lagu",
-    desc: "Gabung ke Voice Channel di Discord, klik Start Bot (Go Online) di AetherBot, lalu paste link YouTube / YT Music atau pilih lagu dari YT Music Quick Picks.",
+    title: "5. Masuk Voice Channel & Nyalakan Bot",
+    desc: "Gabung ke Voice Channel di Discord, klik Start Bot di AetherBot, lalu cari lagu atau paste link YT Music.",
     actionType: "start",
-    actionLabel: "Nyalakan Bot & ke YT Music",
+    actionLabel: "Start Bot",
   },
 ];
+
+function AetherLogo({ size = 32 }) {
+  return (
+    <svg
+      className="brand-mark-svg"
+      style={{ width: size, height: size }}
+      viewBox="0 0 256 256"
+      aria-hidden="true"
+    >
+      <path
+        fill="#F5A623"
+        fillRule="evenodd"
+        d="M128 24 A104 104 0 1 0 128 232 A104 104 0 1 0 128 24 Z M106 83 L184 128 L106 173 Z M128 52 A76 76 0 0 1 200 104 L182 110 A58 58 0 0 0 128 70 Z M128 204 A76 76 0 0 1 56 152 L74 146 A58 58 0 0 0 128 186 Z"
+      />
+    </svg>
+  );
+}
 
 function formatTime(sec) {
   const m = Math.floor(sec / 60);
@@ -171,32 +134,118 @@ function formatTime(sec) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+function extractYouTubeId(url) {
+  if (!url) return null;
+  const match = url.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|music\.youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/
+  );
+  return match ? match[1] : null;
+}
+
+function getYouTubeThumb(url) {
+  const id = extractYouTubeId(url);
+  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+}
+
+const COVER_TONES = [
+  "linear-gradient(135deg, #27211a 0%, #14141c 100%)",
+  "linear-gradient(135deg, #1d222c 0%, #121218 100%)",
+  "linear-gradient(135deg, #261e24 0%, #13131a 100%)",
+  "linear-gradient(135deg, #1e2622 0%, #121218 100%)",
+];
+
+function TrackCover({ track, size = 44, className = "" }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const thumb = track?.thumb;
+  const seed = String(track?.id || track?.title || "").split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  const bg = COVER_TONES[seed % COVER_TONES.length];
+  const initials = String(track?.title || "AB")
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+
+  if (thumb && !imgFailed) {
+    return (
+      <img
+        src={thumb}
+        alt={`Cover ${track.title}`}
+        className={`track-thumb ${className}`}
+        style={{ width: size, height: size }}
+        loading="lazy"
+        onError={() => setImgFailed(true)}
+      />
+    );
+  }
+
+  return (
+    <span
+      className={`track-thumb track-thumb-fallback ${className}`}
+      style={{ width: size, height: size, background: bg }}
+      aria-hidden="true"
+    >
+      <span className="track-thumb-label">{initials}</span>
+    </span>
+  );
+}
+
 export default function App() {
+  const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
   const [botOnline, setBotOnline] = useState(false);
-  const [activeTab, setActiveTab] = useState("home"); // home | queue | playlists | equalizer
+  const [activeTab, setActiveTab] = useState("home");
   const [nowPlayingExpanded, setNowPlayingExpanded] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
 
-  const [guildName, setGuildName] = useState(
-    () => localStorage.getItem("ab_guild") || "Komunitas Gaming"
-  );
-  const [voiceChannel, setVoiceChannel] = useState(
-    () => localStorage.getItem("ab_voice") || "#musik-chill"
-  );
-  const [botToken, setBotToken] = useState(
-    () => localStorage.getItem("ab_token") || ""
-  );
+  const [guildName, setGuildName] = useState(() => localStorage.getItem("ab_guild") || "Komunitas Gaming");
+  const [voiceChannel, setVoiceChannel] = useState(() => localStorage.getItem("ab_voice") || "#musik-chill");
+  const [botToken, setBotToken] = useState(() => localStorage.getItem("ab_token") || "");
 
   const [linkInput, setLinkInput] = useState("");
-  const [searchFocused, setSearchFocused] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const linkInputRef = useRef(null);
   const searchFormRef = useRef(null);
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
+  const [currentTrack, setCurrentTrack] = useState({
+    id: "np-0",
+    title: "Midnight City",
+    artist: "M83",
+    source: "YT Music",
+    requester: "@arib",
+    duration: "03:54",
+    seconds: 234,
+  });
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [progress, setProgress] = useState(102);
+  const [volume, setVolume] = useState(75);
+  const [loopMode, setLoopMode] = useState("queue");
+  const [shuffle, setShuffle] = useState(false);
+
+  const [queue, setQueue] = useState(YT_MUSIC_PICKS.slice(0, 3));
+  const [playlists, setPlaylists] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("ab_playlists_v1") || "null");
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch {
+      // ignore corrupted storage
+    }
+    return INITIAL_PLAYLISTS;
+  });
+  const [selectedPlaylistId, setSelectedPlaylistId] = useState(null);
+  const [newPlaylistName, setNewPlaylistName] = useState("");
+  const [playlistPickerTrack, setPlaylistPickerTrack] = useState(null);
+  const coverInputRef = useRef(null);
+  const audioInputRef = useRef(null);
+  const [eqPreset, setEqPreset] = useState("Normal");
+  const [eqBands, setEqBands] = useState(PRESET_VALUES.Normal);
+
   const allCatalog = [...YT_MUSIC_PICKS, ...YT_MUSIC_RECOMMENDATIONS];
   const trimmedQuery = linkInput.trim();
   const isUrlQuery = /^https?:\/\//i.test(trimmedQuery);
+  const pastedThumb = isUrlQuery ? getYouTubeThumb(trimmedQuery) : null;
 
   const searchSuggestions = (() => {
     if (!trimmedQuery || isUrlQuery) return YT_MUSIC_RECOMMENDATIONS;
@@ -218,78 +267,34 @@ export default function App() {
     return matched.length > 0 ? matched.slice(0, 5) : YT_MUSIC_RECOMMENDATIONS.slice(0, 4);
   })();
 
-  const [currentTrack, setCurrentTrack] = useState({
-    id: "np-0",
-    title: "Midnight City",
-    artist: "M83",
-    source: "YT Music",
-    requester: "@arib",
-    duration: "03:54",
-    seconds: 234,
-    gradient: "linear-gradient(150deg, #f472b6, #8b5cf6 55%, #1e1b4b)",
-  });
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [progress, setProgress] = useState(102);
-  const [volume, setVolume] = useState(75);
-  const [loopMode, setLoopMode] = useState("queue"); // off | song | queue
-  const [shuffle, setShuffle] = useState(false);
-
-  const [queue, setQueue] = useState(YT_MUSIC_PICKS.slice(0, 3));
-  const [eqPreset, setEqPreset] = useState("Normal");
-  const [eqBands, setEqBands] = useState(PRESET_VALUES.Normal);
-  const [doneSteps, setDoneSteps] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("ab_guide_done") || "[]");
-    } catch {
-      return [];
-    }
-  });
-
-  const toggleGuideStep = (id) => {
-    setDoneSteps((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      localStorage.setItem("ab_guide_done", JSON.stringify(next));
-      return next;
-    });
-  };
-
-  // Sync initial bot status from Rust backend when running in Tauri
   useEffect(() => {
-    if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
+    if (isTauri) {
       invoke("get_bot_status")
-        .then((status) => {
-          setBotOnline(Boolean(status?.online));
-        })
+        .then((status) => setBotOnline(Boolean(status?.online)))
         .catch(() => {});
     }
-  }, []);
+  }, [isTauri]);
 
-  // Playback progress ticker when playing & bot online
   useEffect(() => {
-    if (!isPlaying || !botOnline) return;
+    if (!isPlaying) return;
     const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev + 1 >= currentTrack.seconds) {
-          return 0;
-        }
-        return prev + 1;
-      });
+      setProgress((prev) => (prev + 1 >= currentTrack.seconds ? 0 : prev + 1));
     }, 1000);
     return () => clearInterval(timer);
-  }, [isPlaying, botOnline, currentTrack.seconds]);
+  }, [isPlaying, currentTrack.seconds]);
 
-  // Escape closes expanded Now Playing, Bot Config, or search glass dropdown
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
-        if (configOpen) setConfigOpen(false);
-        else if (searchFocused) setSearchFocused(false);
+        if (playlistPickerTrack) setPlaylistPickerTrack(null);
+        else if (configOpen) setConfigOpen(false);
+        else if (dropdownOpen) setDropdownOpen(false);
         else if (nowPlayingExpanded) setNowPlayingExpanded(false);
       }
     };
     const onPointerDown = (e) => {
       if (searchFormRef.current && !searchFormRef.current.contains(e.target)) {
-        setSearchFocused(false);
+        setDropdownOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -298,38 +303,14 @@ export default function App() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [configOpen, searchFocused, nowPlayingExpanded]);
-
-  const cycleLoop = () => {
-    setLoopMode((m) => (m === "off" ? "song" : m === "song" ? "queue" : "off"));
-  };
-
-  const playTrackNow = (track, expandPlayer = true) => {
-    if (!botOnline) {
-      setErrorMessage("Bot sedang OFF. Nyalakan Bot Engine dulu untuk memutar lagu.");
-      return;
-    }
-    setErrorMessage("");
-    setCurrentTrack({ ...track, requester: "@arib" });
-    setProgress(0);
-    setIsPlaying(true);
-    if (expandPlayer) {
-      setNowPlayingExpanded(true);
-    }
-  };
-
-  const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+  }, [playlistPickerTrack, configOpen, dropdownOpen, nowPlayingExpanded]);
 
   const toggleBotEngine = async () => {
     const nextOnline = !botOnline;
     if (isTauri) {
       try {
         if (nextOnline) {
-          await invoke("start_bot", {
-            token: botToken,
-            guildName,
-            voiceChannel,
-          });
+          await invoke("start_bot", { token: botToken, guildName, voiceChannel });
         } else {
           await invoke("stop_bot");
         }
@@ -339,14 +320,30 @@ export default function App() {
       }
     }
     setBotOnline(nextOnline);
-    setStatusMessage(
-      nextOnline ? "Bot dinyalakan (Online)." : "Bot dimatikan (Offline)."
-    );
+    if (!nextOnline) setIsPlaying(false);
+    setStatusMessage(nextOnline ? "Bot dinyalakan (Online)." : "Bot dimatikan (Offline).");
   };
 
-  const addToQueue = async (track) => {
+  const cycleLoop = () => {
+    setLoopMode((m) => (m === "off" ? "song" : m === "song" ? "queue" : "off"));
+  };
+
+  const playTrackNow = (track, expandPlayer = true) => {
+    if (isTauri && !botOnline) {
+      setErrorMessage("Bot sedang OFFLINE. Tekan Start Bot terlebih dulu untuk memutar ke Discord.");
+      return;
+    }
     setErrorMessage("");
-    if (isTauri) {
+    setCurrentTrack({ ...track, requester: "@arib" });
+    setProgress(0);
+    setIsPlaying(true);
+    const isMobileView = typeof window !== "undefined" && window.innerWidth <= 820;
+    if (expandPlayer && isMobileView) setNowPlayingExpanded(true);
+  };
+
+  const addToQueue = async (track, atFront = false) => {
+    setErrorMessage("");
+    if (isTauri && !atFront) {
       try {
         await invoke("enqueue_track", {
           track: {
@@ -362,13 +359,207 @@ export default function App() {
         return;
       }
     }
-    setQueue((prev) => [...prev, { ...track, uid: `${track.id}-${Date.now()}` }]);
-    setStatusMessage(`Ditambahkan ke antrean: ${track.title}`);
+    const entry = { ...track, uid: `${track.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` };
+    setQueue((prev) => (atFront ? [entry, ...prev] : [...prev, entry]));
+    setStatusMessage(
+      atFront
+        ? `Didulukan ke urutan #1: ${track.title}`
+        : `Ditambahkan ke antrean: ${track.title}`
+    );
+  };
+
+  const removeQueueItem = (index) => {
+    setQueue((prev) => {
+      const removed = prev[index];
+      if (removed) setStatusMessage(`Dihapus dari antrean: ${removed.title}`);
+      return prev.filter((_, i) => i !== index);
+    });
+  };
+
+  const moveQueueItem = (fromIndex, toIndex) => {
+    setQueue((prev) => {
+      if (toIndex < 0 || toIndex >= prev.length || fromIndex === toIndex) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return next;
+    });
+  };
+
+  const playQueueNext = (index) => {
+    if (index <= 0) return;
+    setQueue((prev) => {
+      const item = prev[index];
+      if (!item) return prev;
+      const next = [...prev];
+      next.splice(index, 1);
+      next.unshift(item);
+      setStatusMessage(`Didulukan ke urutan #1: ${item.title}`);
+      return next;
+    });
+  };
+
+  const playQueueItemNow = (item, index) => {
+    if (isTauri && !botOnline) {
+      setErrorMessage("Bot sedang OFFLINE. Tekan Start Bot terlebih dulu untuk memutar ke Discord.");
+      return;
+    }
+    setQueue((prev) => prev.filter((_, i) => i !== index));
+    playTrackNow(item, true);
+  };
+
+  const shuffleQueue = () => {
+    if (queue.length < 2) return;
+    setQueue((prev) => {
+      const next = [...prev];
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      return next;
+    });
+    setStatusMessage("Urutan antrean diacak.");
+  };
+
+  const clearQueue = () => {
+    setQueue([]);
+    setStatusMessage("Semua antrean berhasil dihapus.");
+  };
+
+  const persistPlaylists = (next) => {
+    setPlaylists(next);
+    try {
+      localStorage.setItem("ab_playlists_v1", JSON.stringify(next));
+    } catch {
+      setErrorMessage("Penyimpanan lokal penuh. Gunakan gambar cover berukuran lebih kecil.");
+    }
+  };
+
+  const createPlaylist = (name, initialTrack = null) => {
+    const clean = name.trim();
+    if (!clean) {
+      setErrorMessage("Nama playlist harus diisi dulu sebelum menekan Buat.");
+      return;
+    }
+    setErrorMessage("");
+    const newPl = {
+      id: `pl-${Date.now()}`,
+      name: clean,
+      cover: null,
+      tracks: initialTrack ? [{ ...initialTrack, uid: `${initialTrack.id}-${Date.now()}` }] : [],
+    };
+    const next = [newPl, ...playlists];
+    persistPlaylists(next);
+    setNewPlaylistName("");
+    if (initialTrack) {
+      setPlaylistPickerTrack(null);
+      setStatusMessage(`Playlist "${clean}" dibuat & "${initialTrack.title}" ditambahkan.`);
+    } else {
+      setStatusMessage(`Playlist "${clean}" dibuat.`);
+    }
+  };
+
+  const deletePlaylist = (playlistId) => {
+    const target = playlists.find((p) => p.id === playlistId);
+    const next = playlists.filter((p) => p.id !== playlistId);
+    persistPlaylists(next);
+    if (selectedPlaylistId === playlistId) setSelectedPlaylistId(null);
+    if (target) setStatusMessage(`Playlist "${target.name}" dihapus.`);
+  };
+
+  const addTrackToPlaylist = (playlistId, track) => {
+    if (!track) return;
+    const target = playlists.find((p) => p.id === playlistId);
+    if (!target) return;
+    const next = playlists.map((p) => {
+      if (p.id !== playlistId) return p;
+      return {
+        ...p,
+        tracks: [...(p.tracks || []), { ...track, uid: `${track.id}-${Date.now()}` }],
+      };
+    });
+    persistPlaylists(next);
+    setPlaylistPickerTrack(null);
+    setStatusMessage(`"${track.title}" ditambahkan ke "${target.name}".`);
+  };
+
+  const removeTrackFromPlaylist = (playlistId, trackIndex) => {
+    const next = playlists.map((p) => {
+      if (p.id !== playlistId) return p;
+      return {
+        ...p,
+        tracks: (p.tracks || []).filter((_, i) => i !== trackIndex),
+      };
+    });
+    persistPlaylists(next);
+  };
+
+  const handlePlaylistCoverChange = (playlistId, file) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setErrorMessage("Pilih file gambar (JPG, PNG, WebP) untuk foto playlist.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      const next = playlists.map((p) => (p.id === playlistId ? { ...p, cover: dataUrl } : p));
+      persistPlaylists(next);
+      setStatusMessage("Foto cover playlist diperbarui.");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleUploadAudioFiles = (playlistId, fileList) => {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    const newTracks = files.map((file, i) => ({
+      id: `local-${Date.now()}-${i}`,
+      title: file.name.replace(/\.[^/.]+$/, ""),
+      artist: "File Lokal",
+      source: "Local File",
+      duration: "LOCAL",
+      seconds: 210,
+      audioUrl: URL.createObjectURL(file),
+      uid: `local-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 5)}`,
+    }));
+
+    const next = playlists.map((p) => {
+      if (p.id !== playlistId) return p;
+      return { ...p, tracks: [...(p.tracks || []), ...newTracks] };
+    });
+    persistPlaylists(next);
+    setStatusMessage(`${newTracks.length} file audio ditambahkan ke playlist.`);
+
+    newTracks.forEach((tr) => {
+      const probe = new Audio();
+      probe.preload = "metadata";
+      probe.src = tr.audioUrl;
+      probe.onloadedmetadata = () => {
+        if (Number.isFinite(probe.duration) && probe.duration > 0) {
+          const durSec = Math.round(probe.duration);
+          const durText = formatTime(durSec);
+          setPlaylists((curr) =>
+            curr.map((p) =>
+              p.id !== playlistId
+                ? p
+                : {
+                    ...p,
+                    tracks: (p.tracks || []).map((t) =>
+                      t.uid === tr.uid ? { ...t, duration: durText, seconds: durSec } : t
+                    ),
+                  }
+            )
+          );
+        }
+      };
+    });
   };
 
   const handleSkip = () => {
     if (queue.length === 0) {
-      setStatusMessage("Antrean kosong. Tambahkan lagu dari YT Music atau paste link.");
+      setStatusMessage("Antrean kosong. Tambahkan lagu dari Quick Picks atau pencarian.");
       return;
     }
     const [next, ...rest] = queue;
@@ -383,11 +574,6 @@ export default function App() {
       setErrorMessage("Masukkan link YouTube / YT Music / Spotify atau judul lagu.");
       return;
     }
-    if (!botOnline) {
-      setErrorMessage("Bot sedang OFF. Nyalakan Bot Engine dulu sebelum memutar link.");
-      return;
-    }
-    setErrorMessage("");
     const isUrl = /^https?:\/\//i.test(raw);
     const source = raw.includes("music.youtube")
       ? "YT Music"
@@ -397,17 +583,20 @@ export default function App() {
       ? "YouTube URL"
       : "YT Music Search";
 
-    const newTrack = {
-      id: `link-${Date.now()}`,
-      title: isUrl ? `Stream (${source})` : raw,
-      artist: isUrl ? raw.slice(0, 34) : "Direct Request",
-      source,
-      duration: "03:45",
-      seconds: 225,
-      gradient: "linear-gradient(135deg, #8b5cf6, #f59e0b)",
-    };
-    playTrackNow(newTrack, true);
+    playTrackNow(
+      {
+        id: `link-${Date.now()}`,
+        title: isUrl ? `Stream (${source})` : raw,
+        artist: isUrl ? raw.slice(0, 34) : "Direct Request",
+        source,
+        duration: "03:45",
+        seconds: 225,
+        thumb: isUrl ? getYouTubeThumb(raw) : null,
+      },
+      true
+    );
     setLinkInput("");
+    setDropdownOpen(false);
     setStatusMessage(`Memutar dari ${source}`);
   };
 
@@ -426,7 +615,7 @@ export default function App() {
   };
 
   const renderNowPlayingContent = (isOverlay = false) => (
-    <div className="np-glass-inner">
+    <>
       <div className="np-header">
         <button
           type="button"
@@ -447,11 +636,20 @@ export default function App() {
         </button>
       </div>
 
-      <div className="np-art-large" style={{ background: currentTrack.gradient }}>
-        <Activity size={48} color="#ffffff" />
+      <div className={`np-art-stage ${isPlaying ? "is-playing" : ""}`}>
+        {currentTrack.thumb ? (
+          <TrackCover track={currentTrack} size={220} className="np-cover-img" />
+        ) : (
+          <div
+            className={`vinyl-disc ${isPlaying ? "spinning" : ""}`}
+            style={{ width: 176, height: 176 }}
+          >
+            <div className="vinyl-spindle" style={{ width: 14, height: 14 }} />
+          </div>
+        )}
       </div>
 
-      <div className="np-meta">
+      <div className="np-meta" key={currentTrack.id}>
         <h2>{currentTrack.title}</h2>
         <p>
           {currentTrack.artist} | {currentTrack.source} | {currentTrack.requester || "@arib"}
@@ -479,7 +677,7 @@ export default function App() {
           className="icon-btn-44"
           aria-label={`Shuffle ${shuffle ? "aktif" : "mati"}`}
           onClick={() => setShuffle((s) => !s)}
-          style={{ color: shuffle ? "var(--accent-amber)" : "#e2d9f3" }}
+          style={{ color: shuffle ? "var(--accent)" : "var(--text-secondary)" }}
         >
           <Shuffle size={18} />
         </button>
@@ -493,11 +691,11 @@ export default function App() {
         </button>
         <button
           type="button"
-          className="glass-orb-pause"
+          className="orb-play"
           aria-label={isPlaying ? "Pause lagu" : "Putar lagu"}
           onClick={() => setIsPlaying((p) => !p)}
         >
-          {isPlaying ? <Pause size={24} /> : <Play size={24} />}
+          {isPlaying ? <Pause size={24} /> : <Play size={24} style={{ marginLeft: 2 }} />}
         </button>
         <button
           type="button"
@@ -512,7 +710,7 @@ export default function App() {
           className="icon-btn-44"
           aria-label={`Loop mode: ${loopMode}`}
           onClick={cycleLoop}
-          style={{ color: loopMode !== "off" ? "var(--accent-amber)" : "#e2d9f3" }}
+          style={{ color: loopMode !== "off" ? "var(--accent)" : "var(--text-secondary)" }}
         >
           <Repeat size={18} />
         </button>
@@ -563,7 +761,7 @@ export default function App() {
       </div>
 
       <div className="vol-row">
-        <Volume2 size={18} color="#e2d9f3" />
+        <Volume2 size={17} color="#92929f" />
         <input
           type="range"
           min={0}
@@ -572,92 +770,111 @@ export default function App() {
           aria-label="Volume"
           onChange={(e) => setVolume(Number(e.target.value))}
         />
-        <span style={{ fontSize: 12, color: "#e2d9f3", minWidth: 34 }}>{volume}%</span>
+        <span className="mono" style={{ fontSize: 11, color: "var(--text-secondary)", minWidth: 32 }}>
+          {volume}%
+        </span>
       </div>
-    </div>
+    </>
   );
 
   return (
     <div className="app-shell">
       {/* PC Sidebar */}
       <aside className="sidebar" aria-label="Navigasi utama">
-        <div className="brand-row">
-          <div className="brand-badge">
-            <Activity size={20} />
+        <div className="sidebar-top">
+          <div className="brand-row">
+            <AetherLogo size={32} />
+            <div>
+              <h1 className="brand-title">AetherBot</h1>
+              <p className="brand-sub">RUST AUDIO CORE</p>
+            </div>
           </div>
-          <div>
-            <h1 className="brand-title">AetherBot</h1>
-            <p className="brand-sub">Embedded Rust (.exe / .apk)</p>
-          </div>
+
+          <nav className="sidebar-nav">
+            <button
+              type="button"
+              className={`nav-item ${activeTab === "home" ? "active" : ""}`}
+              onClick={() => setActiveTab("home")}
+            >
+              <span className="nav-item-left">
+                <Home size={16} />
+                <span>Home & YT Music</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${activeTab === "search" ? "active" : ""}`}
+              onClick={() => setActiveTab("search")}
+            >
+              <span className="nav-item-left">
+                <Search size={16} />
+                <span>Search</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${activeTab === "queue" ? "active" : ""}`}
+              onClick={() => setActiveTab("queue")}
+            >
+              <span className="nav-item-left">
+                <BarChart2 size={16} />
+                <span>Queue</span>
+              </span>
+              <span className="nav-count">{String(queue.length).padStart(2, "0")}</span>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${activeTab === "playlists" ? "active" : ""}`}
+              onClick={() => setActiveTab("playlists")}
+            >
+              <span className="nav-item-left">
+                <Folder size={16} />
+                <span>Playlists</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${activeTab === "equalizer" ? "active" : ""}`}
+              onClick={() => setActiveTab("equalizer")}
+            >
+              <span className="nav-item-left">
+                <Activity size={16} />
+                <span>Equalizer</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${activeTab === "guide" ? "active" : ""}`}
+              onClick={() => setActiveTab("guide")}
+            >
+              <span className="nav-item-left">
+                <BookOpen size={16} />
+                <span>Setup Guide</span>
+              </span>
+            </button>
+          </nav>
         </div>
 
-        <div className="bot-power-card">
-          <div className="bot-status-line">
-            <span className={`status-dot ${botOnline ? "" : "offline"}`} />
-            <span>Bot Engine: {botOnline ? "ONLINE" : "OFFLINE"}</span>
+        <div className="engine-block">
+          <div className="engine-line">
+            <span className="engine-title">
+              <span className={`status-dot ${botOnline ? "online" : ""}`} />
+              <span>Bot Engine</span>
+            </span>
+            <span className={`engine-badge ${botOnline ? "online" : ""}`}>
+              {botOnline ? "ONLINE" : "OFFLINE"}
+            </span>
           </div>
-          <p className="bot-meta">Voice: {voiceChannel}</p>
-          <p className="bot-meta">Tray mode active on close</p>
+          <p className="engine-meta">{voiceChannel} | {guildName}</p>
           <button
             type="button"
             className={`btn-power ${botOnline ? "online" : "offline"}`}
             onClick={toggleBotEngine}
           >
             <Power size={15} />
-            <span>{botOnline ? "Stop Bot (Go Offline)" : "Start Bot (Go Online)"}</span>
+            <span>{botOnline ? "Stop Bot" : "Start Bot"}</span>
           </button>
         </div>
-
-        <nav className="sidebar-nav">
-          <button
-            type="button"
-            className={`nav-item ${activeTab === "home" ? "active" : ""}`}
-            onClick={() => setActiveTab("home")}
-          >
-            <Home size={16} />
-            <span>Home & YT Music</span>
-          </button>
-          <button
-            type="button"
-            className={`nav-item ${activeTab === "queue" ? "active" : ""}`}
-            onClick={() => setActiveTab("queue")}
-          >
-            <BarChart2 size={16} />
-            <span>Now Playing Queue ({queue.length})</span>
-          </button>
-          <button
-            type="button"
-            className={`nav-item ${activeTab === "playlists" ? "active" : ""}`}
-            onClick={() => setActiveTab("playlists")}
-          >
-            <Folder size={16} />
-            <span>Saved Playlists</span>
-          </button>
-          <button
-            type="button"
-            className={`nav-item ${activeTab === "equalizer" ? "active" : ""}`}
-            onClick={() => setActiveTab("equalizer")}
-          >
-            <Activity size={16} />
-            <span>Equalizer & Filters</span>
-          </button>
-          <button
-            type="button"
-            className={`nav-item ${activeTab === "guide" ? "active" : ""}`}
-            onClick={() => setActiveTab("guide")}
-          >
-            <BookOpen size={16} />
-            <span>Setup & Panduan</span>
-          </button>
-          <button
-            type="button"
-            className="nav-item"
-            onClick={() => setConfigOpen(true)}
-          >
-            <Shield size={16} />
-            <span>Bot Config (Token)</span>
-          </button>
-        </nav>
       </aside>
 
       {/* Main Column */}
@@ -665,48 +882,73 @@ export default function App() {
         {/* Mobile Header */}
         <header className="mobile-only-header">
           <div className="brand-row" style={{ padding: 0 }}>
-            <div className="brand-badge" style={{ width: 34, height: 34, borderRadius: 17 }}>
-              <Activity size={18} />
-            </div>
-            <span style={{ fontSize: 16, fontWeight: 700 }}>AetherBot</span>
-          </div>
-          <button
-            type="button"
-            className={`mobile-bot-pill ${botOnline ? "" : "offline"}`}
-            onClick={toggleBotEngine}
-          >
-            <span className={`status-dot ${botOnline ? "" : "offline"}`} />
-            <span>
-              {botOnline ? `Bot: ON | ${voiceChannel}` : "Bot: OFF (Tap Start)"}
+            <AetherLogo size={28} />
+            <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.02em" }}>
+              AetherBot
             </span>
-          </button>
+          </div>
+          <div className="mobile-header-actions">
+            <button
+              type="button"
+              className={`mobile-head-icon ${activeTab === "equalizer" ? "active" : ""}`}
+              aria-label="Equalizer"
+              onClick={() => setActiveTab("equalizer")}
+            >
+              <Activity size={17} />
+            </button>
+            <button
+              type="button"
+              className={`mobile-head-icon ${activeTab === "guide" ? "active" : ""}`}
+              aria-label="Setup Guide"
+              onClick={() => setActiveTab("guide")}
+            >
+              <BookOpen size={17} />
+            </button>
+            <button
+              type="button"
+              className={`mobile-bot-pill ${botOnline ? "online" : ""}`}
+              onClick={toggleBotEngine}
+            >
+              <span className={`status-dot ${botOnline ? "online" : ""}`} />
+              <span>{botOnline ? "ONLINE" : "OFFLINE"}</span>
+            </button>
+          </div>
         </header>
 
-        {/* Search / Paste Link Topbar */}
+        {/* Top Command / Search Bar */}
         <div className="topbar">
           <form className="link-form" ref={searchFormRef} onSubmit={handleLinkSubmit}>
             <div className="link-input-wrap">
-              <Search size={16} color="#a39bb5" />
+              <Search size={15} color="#92929f" />
               <input
                 ref={linkInputRef}
                 type="text"
                 value={linkInput}
-                onFocus={() => setSearchFocused(true)}
-                onChange={(e) => {
-                  setLinkInput(e.target.value);
-                  setSearchFocused(true);
+                onFocus={() => {
+                  setActiveTab("search");
+                  if (trimmedQuery && !isUrlQuery) setDropdownOpen(true);
                 }}
-                placeholder="Paste YouTube / YT Music / Spotify link or search..."
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setLinkInput(val);
+                  if (activeTab !== "search") setActiveTab("search");
+                  setDropdownOpen(Boolean(val.trim()) && !/^https?:\/\//i.test(val.trim()));
+                }}
+                placeholder="Search songs or paste YouTube / YT Music link..."
                 aria-label="Paste link atau cari lagu"
               />
               {linkInput && (
                 <button
                   type="button"
                   aria-label="Bersihkan pencarian"
-                  onClick={() => setLinkInput("")}
-                  style={{ color: "#a39bb5", display: "grid", placeItems: "center" }}
+                  onClick={() => {
+                    setLinkInput("");
+                    setDropdownOpen(false);
+                    linkInputRef.current?.focus();
+                  }}
+                  style={{ color: "#92929f", display: "grid", placeItems: "center" }}
                 >
-                  <X size={16} />
+                  <X size={15} />
                 </button>
               )}
             </div>
@@ -714,103 +956,74 @@ export default function App() {
               Play
             </button>
 
-            {searchFocused && !isUrlQuery && (
-              <div className="search-glass-dropdown" role="listbox" aria-label="Saran lagu YT Music">
-                <div className="search-glass-label">
-                  {trimmedQuery ? "Hasil & Saran Mendekati" : "Rekomendasi YT Music"}
-                </div>
+            {dropdownOpen && trimmedQuery && !isUrlQuery && (
+              <div className="search-glass-dropdown" role="listbox" aria-label="Hasil terdekat YT Music">
+                <p className="eyebrow" style={{ padding: "4px 10px 6px" }}>
+                  Closest Matches / YT Music
+                </p>
                 {searchSuggestions.map((track) => (
                   <div className="search-glass-row" key={track.id}>
                     <button
                       type="button"
                       className="track-row-main"
                       onClick={() => {
-                        setSearchFocused(false);
+                        setDropdownOpen(false);
                         setLinkInput("");
                         playTrackNow(track, true);
                       }}
                     >
-                      <div
-                        className="track-thumb"
-                        style={{ width: 38, height: 38, background: track.gradient }}
-                      >
-                        <Play size={14} />
-                      </div>
+                      <TrackCover track={track} size={40} />
                       <div className="track-info">
                         <p className="track-title" style={{ fontSize: 13 }}>{track.title}</p>
                         <p className="track-sub" style={{ fontSize: 11 }}>
-                          {track.artist} | {track.reason || track.source} | {track.duration}
+                          {track.artist} | {track.reason || track.source}
                         </p>
                       </div>
                     </button>
-                    <button
-                      type="button"
-                      className="btn-circle-action"
-                      style={{ width: 36, height: 36 }}
-                      aria-label={`Tambah ${track.title} ke antrean`}
-                      onClick={() => addToQueue(track)}
-                    >
-                      <Plus size={16} />
-                    </button>
+                    <span className="track-dur">{track.duration}</span>
+                    <div className="row-actions">
+                      <button
+                        type="button"
+                        className="btn-row-icon"
+                        title="Duluan / Putar berikutnya"
+                        aria-label={`Duluan ${track.title} ke urutan #1`}
+                        onClick={() => addToQueue(track, true)}
+                      >
+                        <ArrowUpToLine size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-row-icon"
+                        title="Tambah ke akhir antrean"
+                        aria-label={`Tambah ${track.title} ke antrean`}
+                        onClick={() => addToQueue(track, false)}
+                      >
+                        <Plus size={15} />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
             )}
           </form>
 
-          <div className="server-pill">
-            <span>Server: {guildName}</span>
+          <div className="topbar-right">
+            <span className="guild-label">{guildName}</span>
+            <button
+              type="button"
+              className="config-link"
+              onClick={() => setConfigOpen(true)}
+            >
+              Config
+            </button>
           </div>
-        </div>
-
-        {/* Mobile Category Pills */}
-        <div className="mobile-pills" role="tablist" aria-label="Kategori konten">
-          <button
-            type="button"
-            className={`mobile-pill ${activeTab === "home" ? "active" : ""}`}
-            onClick={() => setActiveTab("home")}
-          >
-            YT Music
-          </button>
-          <button
-            type="button"
-            className={`mobile-pill ${activeTab === "queue" ? "active" : ""}`}
-            onClick={() => setActiveTab("queue")}
-          >
-            Queue ({queue.length})
-          </button>
-          <button
-            type="button"
-            className={`mobile-pill ${activeTab === "playlists" ? "active" : ""}`}
-            onClick={() => setActiveTab("playlists")}
-          >
-            Playlists
-          </button>
-          <button
-            type="button"
-            className={`mobile-pill ${activeTab === "equalizer" ? "active" : ""}`}
-            onClick={() => setActiveTab("equalizer")}
-          >
-            Equalizer
-          </button>
-          <button
-            type="button"
-            className={`mobile-pill ${activeTab === "guide" ? "active" : ""}`}
-            onClick={() => setActiveTab("guide")}
-          >
-            Panduan
-          </button>
         </div>
 
         <section className="main-content">
           {errorMessage && (
-            <div className="toast-banner" style={{ borderColor: "var(--status-danger)" }}>
+            <div className="toast-banner error">
               <span>{errorMessage}</span>
-              <button
-                type="button"
-                aria-label="Tutup pesan error"
-                onClick={() => setErrorMessage("")}
-              >
+              <button type="button" aria-label="Tutup error" onClick={() => setErrorMessage("")}>
                 <X size={16} />
               </button>
             </div>
@@ -819,81 +1032,344 @@ export default function App() {
           {statusMessage && !errorMessage && (
             <div className="toast-banner">
               <span>{statusMessage}</span>
-              <button
-                type="button"
-                aria-label="Tutup notifikasi"
-                onClick={() => setStatusMessage("")}
-              >
+              <button type="button" aria-label="Tutup pesan" onClick={() => setStatusMessage("")}>
                 <X size={16} />
               </button>
             </div>
           )}
 
-          {activeTab === "home" && (
-            <>
-              <div className="section-header">
+          {/* PC Hero Stage */}
+          <div className="hero-stage">
+            <div className="vinyl-sleeve">
+              {currentTrack.thumb ? (
+                <TrackCover track={currentTrack} size={136} className="hero-cover-img" />
+              ) : (
+                <div
+                  className={`vinyl-disc ${isPlaying ? "spinning" : ""}`}
+                  style={{ width: 108, height: 108 }}
+                >
+                  <div className="vinyl-spindle" />
+                </div>
+              )}
+            </div>
+            <div className="hero-info">
+              <p className="eyebrow">
+                {isPlaying ? "NOW PLAYING" : "NOW PLAYING / STANDBY"}
+              </p>
+              <h2 className="hero-title">{currentTrack.title}</h2>
+              <p className="hero-artist">
+                {currentTrack.artist} | {currentTrack.source} | {currentTrack.requester || "@arib"}
+              </p>
+              <div className="hero-seek-wrap">
+                <input
+                  type="range"
+                  min={0}
+                  max={currentTrack.seconds}
+                  value={progress}
+                  aria-label="Posisi putar"
+                  onChange={(e) => setProgress(Number(e.target.value))}
+                />
+                <div className="time-row">
+                  <span>{formatTime(progress)}</span>
+                  <span>{currentTrack.duration}</span>
+                </div>
+              </div>
+              <div className="hero-controls">
+                <button
+                  type="button"
+                  className="btn-hero-play"
+                  onClick={() => setIsPlaying((p) => !p)}
+                >
+                  {isPlaying ? <Pause size={15} /> : <Play size={15} />}
+                  <span>{isPlaying ? "Pause" : "Play"}</span>
+                </button>
+                <button type="button" className="text-action" onClick={handleSkip}>
+                  Skip Next
+                </button>
+                <button
+                  type="button"
+                  className={`text-action ${loopMode !== "off" ? "active" : ""}`}
+                  onClick={cycleLoop}
+                >
+                  Loop: {loopMode}
+                </button>
+                <span className="mono" style={{ marginLeft: "auto", fontSize: 11, color: "var(--text-muted)" }}>
+                  VOL {volume}%
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {activeTab === "search" && (
+            <div className="view-animate">
+              <div className="section-header" style={{ marginBottom: 14 }}>
                 <div>
-                  <h2 className="section-title">YT Music Quick Picks</h2>
+                  <h2 className="section-title">
+                    {isUrlQuery ? "Direct Link Detected" : "Explore & YT Music"}
+                  </h2>
                   <p className="section-sub">
-                    Tap lagu untuk langsung memutar dan membuka layar Now Playing
+                    {isUrlQuery
+                      ? "Tekan tombol Play di atas untuk langsung memutar link ini."
+                      : "Ketik di bar atas untuk melihat hasil terdekat, atau jelajahi mix & top chart di bawah."}
                   </p>
                 </div>
               </div>
-              <div className="track-list">
-                {YT_MUSIC_PICKS.map((track) => (
-                  <div className="track-row" key={track.id}>
-                    <button
-                      type="button"
-                      className="track-row-main"
-                      onClick={() => playTrackNow(track, true)}
-                    >
-                      <div className="track-thumb" style={{ background: track.gradient }}>
-                        <Play size={16} />
-                      </div>
-                      <div className="track-info">
-                        <p className="track-title">{track.title}</p>
-                        <p className="track-sub">
-                          {track.artist} | {track.source} | {track.duration}
-                        </p>
-                      </div>
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-circle-action"
-                      aria-label={`Tambah ${track.title} ke antrean`}
-                      onClick={() => addToQueue(track)}
-                    >
-                      <Plus size={18} />
-                    </button>
+
+              {isUrlQuery && (
+                <div className="link-preview-card" style={{ marginBottom: 20 }}>
+                  <TrackCover
+                    track={{
+                      id: trimmedQuery,
+                      title: "YouTube",
+                      thumb: pastedThumb,
+                    }}
+                    size={68}
+                  />
+                  <div className="track-info">
+                    <p className="track-title">
+                      {pastedThumb ? "Preview Thumbnail YouTube" : "Link Terdeteksi"}
+                    </p>
+                    <p className="track-sub">{trimmedQuery}</p>
                   </div>
-                ))}
+                </div>
+              )}
+
+              <div className="search-sections">
+                  <div>
+                    <div className="section-header" style={{ marginBottom: 12 }}>
+                      <h3 className="section-title">Mixes for You</h3>
+                      <span className="mono" style={{ fontSize: 10.5, color: "var(--text-muted)" }}>
+                        SAMPLE
+                      </span>
+                    </div>
+                    <div className="mix-grid">
+                      {SEARCH_MIXES.map((mix) => (
+                        <button
+                          key={mix.id}
+                          type="button"
+                          className="mix-card"
+                          onClick={() => {
+                            setQueue(YT_MUSIC_PICKS);
+                            setActiveTab("queue");
+                            setStatusMessage(`Mix "${mix.title}" dimuat ke antrean.`);
+                          }}
+                        >
+                          <TrackCover track={{ id: mix.id, title: mix.title }} size={48} />
+                          <div className="track-info">
+                            <p className="track-title">{mix.title}</p>
+                            <p className="track-sub">{mix.sub}</p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="section-header" style={{ marginBottom: 10 }}>
+                      <h3 className="section-title">Sering Diputar</h3>
+                    </div>
+                    <div className="track-list">
+                      {YT_MUSIC_RECOMMENDATIONS.map((track) => (
+                        <div className="track-row" key={track.id}>
+                          <button
+                            type="button"
+                            className="track-row-main"
+                            onClick={() => playTrackNow(track, true)}
+                          >
+                            <TrackCover track={track} size={42} />
+                            <div className="track-info">
+                              <p className="track-title">{track.title}</p>
+                              <p className="track-sub">{track.artist} | {track.reason}</p>
+                            </div>
+                          </button>
+                          <span className="track-dur">{track.duration}</span>
+                          <div className="row-actions">
+                            <button
+                              type="button"
+                              className="btn-row-icon"
+                              title="Duluan / Putar berikutnya"
+                              aria-label={`Duluan ${track.title} ke urutan #1`}
+                              onClick={() => addToQueue(track, true)}
+                            >
+                              <ArrowUpToLine size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-row-icon"
+                              title="Tambah ke akhir antrean"
+                              aria-label={`Tambah ${track.title} ke antrean`}
+                              onClick={() => addToQueue(track, false)}
+                            >
+                              <Plus size={16} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="section-header" style={{ marginBottom: 10 }}>
+                      <h3 className="section-title">Top 10 YT Music</h3>
+                      <span className="mono" style={{ fontSize: 10.5, color: "var(--text-muted)" }}>
+                        SAMPLE CHART
+                      </span>
+                    </div>
+                    <div className="track-list">
+                      {TOP_10_SAMPLE.map((track, idx) => (
+                        <div className="track-row" key={track.id}>
+                          <button
+                            type="button"
+                            className="track-row-main"
+                            onClick={() => playTrackNow(track, true)}
+                          >
+                            <span className="track-index">{String(idx + 1).padStart(2, "0")}</span>
+                            <TrackCover track={track} size={40} />
+                            <div className="track-info">
+                              <p className="track-title">{track.title}</p>
+                              <p className="track-sub">{track.artist}</p>
+                            </div>
+                          </button>
+                          <span className="track-dur">{track.duration}</span>
+                          <div className="row-actions">
+                            <button
+                              type="button"
+                              className="btn-row-icon"
+                              title="Duluan / Putar berikutnya"
+                              aria-label={`Duluan ${track.title} ke urutan #1`}
+                              onClick={() => addToQueue(track, true)}
+                            >
+                              <ArrowUpToLine size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-row-icon"
+                              title="Tambah ke akhir antrean"
+                              aria-label={`Tambah ${track.title} ke antrean`}
+                              onClick={() => addToQueue(track, false)}
+                            >
+                              <Plus size={16} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+            </div>
+          )}
+
+          {activeTab === "home" && (
+            <div className="view-animate">
+              <div className="section-header" style={{ marginBottom: 14 }}>
+                <h2 className="section-title">Quick Picks</h2>
               </div>
-            </>
+              <div className="list-col-head">
+                <span>TRACK / ARTIST</span>
+                <span>DURATION</span>
+              </div>
+              <div className="track-list">
+                {YT_MUSIC_PICKS.map((track) => {
+                  const isCurrent = currentTrack.id === track.id;
+                  return (
+                    <div className={`track-row ${isCurrent ? "is-current" : ""}`} key={track.id}>
+                      <button
+                        type="button"
+                        className="track-row-main"
+                        onClick={() => playTrackNow(track, true)}
+                      >
+                        <div className="cover-wrap">
+                          <TrackCover track={track} size={44} />
+                        </div>
+                        <div className="track-info">
+                          <p className="track-title">
+                            {track.title}
+                            {isCurrent && (
+                              <span className={`eq-bars inline-eq ${isPlaying ? "playing" : ""}`} aria-hidden="true">
+                                <i />
+                                <i />
+                                <i />
+                              </span>
+                            )}
+                          </p>
+                          <p className="track-sub">
+                            {track.artist} | {track.source}
+                          </p>
+                        </div>
+                      </button>
+                      <span className="track-dur">{track.duration}</span>
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          className="btn-row-icon"
+                          title="Tambah ke Playlist"
+                          aria-label={`Tambah ${track.title} ke playlist`}
+                          onClick={() => setPlaylistPickerTrack(track)}
+                        >
+                          <FolderPlus size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-row-icon"
+                          title="Duluan / Putar berikutnya"
+                          aria-label={`Duluan ${track.title} ke urutan #1`}
+                          onClick={() => addToQueue(track, true)}
+                        >
+                          <ArrowUpToLine size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-row-icon"
+                          title="Tambah ke akhir antrean"
+                          aria-label={`Tambah ${track.title} ke antrean`}
+                          onClick={() => addToQueue(track, false)}
+                        >
+                          <Plus size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           {activeTab === "queue" && (
-            <>
-              <div className="section-header">
+            <div className="view-animate">
+              <div className="section-header" style={{ marginBottom: 14 }}>
                 <div>
                   <h2 className="section-title">Up Next Queue ({queue.length})</h2>
                   <p className="section-sub">Loop Mode: {loopMode}</p>
                 </div>
                 {queue.length > 0 && (
-                  <button
-                    type="button"
-                    style={{ color: "var(--accent-amber)", fontSize: 12, fontWeight: 600 }}
-                    onClick={() => setQueue([])}
-                  >
-                    Clear Queue
-                  </button>
+                  <div className="queue-header-actions">
+                    {queue.length > 1 && (
+                      <button
+                        type="button"
+                        className="queue-head-btn"
+                        onClick={shuffleQueue}
+                        aria-label="Acak urutan antrean"
+                      >
+                        <Shuffle size={14} />
+                        <span>Shuffle</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="queue-head-btn danger"
+                      onClick={clearQueue}
+                      aria-label="Hapus semua antrean"
+                    >
+                      <Trash2 size={14} />
+                      <span>Clear All</span>
+                    </button>
+                  </div>
                 )}
               </div>
               {queue.length === 0 ? (
-                <div className="eq-card">
-                  <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: 13 }}>
-                    Antrean masih kosong. Tambahkan lagu dari tab YT Music atau paste link di atas.
-                  </p>
-                </div>
+                <p style={{ color: "var(--text-secondary)", fontSize: 13 }}>
+                  Antrean masih kosong. Tambahkan lagu dari Quick Picks atau kolom pencarian.
+                </p>
               ) : (
                 <div className="track-list">
                   {queue.map((item, idx) => (
@@ -901,86 +1377,311 @@ export default function App() {
                       <button
                         type="button"
                         className="track-row-main"
-                        onClick={() => playTrackNow(item, true)}
+                        onClick={() => playQueueItemNow(item, idx)}
+                        title="Putar lagu ini sekarang"
                       >
-                        <div className="track-thumb" style={{ background: item.gradient }}>
-                          <span style={{ fontSize: 13, fontWeight: 700 }}>
-                            {String(idx + 1).padStart(2, "0")}
-                          </span>
-                        </div>
+                        <TrackCover track={item} size={40} />
                         <div className="track-info">
-                          <p className="track-title">{item.title}</p>
-                          <p className="track-sub">
-                            {item.artist} | {item.duration}
+                          <p className="track-title">
+                            {item.title}
+                            {idx === 0 && <span className="next-tag">NEXT</span>}
                           </p>
+                          <p className="track-sub">#{idx + 1} | {item.artist} | {item.duration}</p>
                         </div>
                       </button>
-                      <button
-                        type="button"
-                        className="btn-circle-action"
-                        aria-label={`Hapus ${item.title} dari antrean`}
-                        onClick={() =>
-                          setQueue((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                      >
-                        <Trash2 size={16} />
-                      </button>
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          className="btn-row-icon"
+                          title="Duluan (pindah ke #1)"
+                          aria-label={`Duluan ${item.title} ke urutan pertama`}
+                          disabled={idx === 0}
+                          onClick={() => playQueueNext(idx)}
+                        >
+                          <ArrowUpToLine size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-row-icon"
+                          title="Naikkan urutan"
+                          aria-label={`Naikkan ${item.title}`}
+                          disabled={idx === 0}
+                          onClick={() => moveQueueItem(idx, idx - 1)}
+                        >
+                          <ChevronUp size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-row-icon"
+                          title="Turunkan urutan"
+                          aria-label={`Turunkan ${item.title}`}
+                          disabled={idx === queue.length - 1}
+                          onClick={() => moveQueueItem(idx, idx + 1)}
+                        >
+                          <ChevronDown size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-row-icon danger"
+                          title="Hapus dari antrean"
+                          aria-label={`Hapus ${item.title}`}
+                          onClick={() => removeQueueItem(idx)}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
               )}
-            </>
+            </div>
           )}
 
-          {activeTab === "playlists" && (
-            <>
-              <div className="section-header">
-                <div>
-                  <h2 className="section-title">Saved Playlists</h2>
-                  <p className="section-sub">Format lokal kompatibel dengan folder playlists/</p>
-                </div>
-              </div>
-              <div className="track-list">
-                {INITIAL_PLAYLISTS.map((pl) => (
-                  <div className="track-row" key={pl.id}>
-                    <div className="track-row-main">
-                      <div className="track-thumb" style={{ background: pl.gradient }}>
-                        <Folder size={18} />
-                      </div>
-                      <div className="track-info">
-                        <p className="track-title">{pl.name}</p>
-                        <p className="track-sub">{pl.count} Songs | playlists/</p>
-                      </div>
-                    </div>
+          {activeTab === "playlists" && (() => {
+            const activePl = playlists.find((p) => p.id === selectedPlaylistId) || null;
+            if (activePl) {
+              const plTracks = activePl.tracks || [];
+              return (
+                <div className="view-animate">
+                  <button
+                    type="button"
+                    className="back-link-btn"
+                    onClick={() => setSelectedPlaylistId(null)}
+                  >
+                    <ArrowLeft size={15} />
+                    <span>Kembali ke Playlists</span>
+                  </button>
+
+                  <div className="pl-detail-head">
                     <button
                       type="button"
-                      className="btn-circle-action"
-                      aria-label={`Muat playlist ${pl.name}`}
-                      onClick={() => {
-                        setQueue(YT_MUSIC_PICKS);
-                        setActiveTab("queue");
-                        setStatusMessage(`Playlist "${pl.name}" dimuat ke antrean.`);
-                      }}
+                      className="pl-cover-edit"
+                      onClick={() => coverInputRef.current?.click()}
+                      aria-label="Ubah foto cover playlist"
+                      title="Klik untuk ganti foto playlist"
                     >
-                      <Play size={16} />
+                      <TrackCover
+                        track={{ id: activePl.id, title: activePl.name, thumb: activePl.cover }}
+                        size={84}
+                      />
+                      <span className="pl-cover-badge">
+                        <ImagePlus size={14} />
+                      </span>
                     </button>
+                    <input
+                      ref={coverInputRef}
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => {
+                        handlePlaylistCoverChange(activePl.id, e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+
+                    <div className="pl-detail-meta">
+                      <p className="eyebrow">PLAYLIST</p>
+                      <h2 className="section-title" style={{ fontSize: 22 }}>{activePl.name}</h2>
+                      <p className="section-sub">{plTracks.length} lagu</p>
+                      <div className="pl-detail-actions">
+                        <button
+                          type="button"
+                          className="queue-head-btn primary"
+                          onClick={() => {
+                            if (plTracks.length === 0) {
+                              setErrorMessage("Playlist masih kosong. Tambahkan lagu atau upload audio terlebih dulu.");
+                              return;
+                            }
+                            setErrorMessage("");
+                            setQueue(plTracks);
+                            setActiveTab("queue");
+                            setStatusMessage(`Playlist "${activePl.name}" dimuat ke antrean.`);
+                          }}
+                        >
+                          <Play size={13} />
+                          <span>Play All</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="queue-head-btn"
+                          onClick={() => audioInputRef.current?.click()}
+                        >
+                          <Upload size={13} />
+                          <span>Upload Audio</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="queue-head-btn danger"
+                          aria-label={`Hapus playlist ${activePl.name}`}
+                          onClick={() => deletePlaylist(activePl.id)}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                      <input
+                        ref={audioInputRef}
+                        type="file"
+                        accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg"
+                        multiple
+                        hidden
+                        onChange={(e) => {
+                          handleUploadAudioFiles(activePl.id, e.target.files);
+                          e.target.value = "";
+                        }}
+                      />
+                    </div>
                   </div>
-                ))}
+
+                  {plTracks.length === 0 ? (
+                    <p style={{ color: "var(--text-secondary)", fontSize: 13 }}>
+                      Playlist kosong. Klik tombol <strong>+ Playlist</strong> di lagu mana saja atau tekan <strong>Upload Audio</strong> untuk menambah file musik dari perangkat Anda.
+                    </p>
+                  ) : (
+                    <div className="track-list">
+                      {plTracks.map((tr, idx) => (
+                        <div className="track-row" key={tr.uid || `${tr.id}-${idx}`}>
+                          <button
+                            type="button"
+                            className="track-row-main"
+                            onClick={() => playTrackNow(tr, true)}
+                          >
+                            <TrackCover track={tr} size={42} />
+                            <div className="track-info">
+                              <p className="track-title">{tr.title}</p>
+                              <p className="track-sub">{tr.artist} | {tr.source}</p>
+                            </div>
+                          </button>
+                          <span className="track-dur">{tr.duration}</span>
+                          <div className="row-actions">
+                            <button
+                              type="button"
+                              className="btn-row-icon"
+                              title="Duluan / Putar berikutnya"
+                              aria-label={`Duluan ${tr.title}`}
+                              onClick={() => addToQueue(tr, true)}
+                            >
+                              <ArrowUpToLine size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-row-icon"
+                              title="Tambah ke antrean"
+                              aria-label={`Tambah ${tr.title} ke antrean`}
+                              onClick={() => addToQueue(tr, false)}
+                            >
+                              <Plus size={16} />
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-row-icon danger"
+                              title="Hapus dari playlist"
+                              aria-label={`Hapus ${tr.title} dari playlist`}
+                              onClick={() => removeTrackFromPlaylist(activePl.id, idx)}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
+            return (
+              <div className="view-animate">
+                <div className="section-header" style={{ marginBottom: 14 }}>
+                  <div>
+                    <h2 className="section-title">Saved Playlists ({playlists.length})</h2>
+                    <p className="section-sub">Klik playlist untuk ganti foto, upload file audio, atau atur lagu.</p>
+                  </div>
+                </div>
+
+                <form
+                  className="create-pl-row"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    createPlaylist(newPlaylistName);
+                  }}
+                >
+                  <input
+                    type="text"
+                    value={newPlaylistName}
+                    onChange={(e) => setNewPlaylistName(e.target.value)}
+                    placeholder="Buat playlist baru..."
+                    aria-label="Nama playlist baru"
+                  />
+                  <button type="submit" className="queue-head-btn primary">
+                    <Plus size={14} />
+                    <span>Buat</span>
+                  </button>
+                </form>
+
+                <div className="track-list">
+                  {playlists.map((pl) => {
+                    const count = (pl.tracks || []).length;
+                    return (
+                      <div className="track-row" key={pl.id}>
+                        <button
+                          type="button"
+                          className="track-row-main"
+                          onClick={() => setSelectedPlaylistId(pl.id)}
+                        >
+                          <TrackCover
+                            track={{ id: pl.id, title: pl.name, thumb: pl.cover }}
+                            size={46}
+                          />
+                          <div className="track-info">
+                            <p className="track-title">{pl.name}</p>
+                            <p className="track-sub">{count} lagu</p>
+                          </div>
+                        </button>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="btn-row-icon"
+                            title="Muat ke antrean"
+                            aria-label={`Muat ${pl.name}`}
+                            onClick={() => {
+                              if (count === 0) {
+                                setSelectedPlaylistId(pl.id);
+                                return;
+                              }
+                              setQueue(pl.tracks);
+                              setActiveTab("queue");
+                              setStatusMessage(`Playlist "${pl.name}" dimuat ke antrean.`);
+                            }}
+                          >
+                            <Play size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-row-icon danger"
+                            title="Hapus playlist"
+                            aria-label={`Hapus playlist ${pl.name}`}
+                            onClick={() => deletePlaylist(pl.id)}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            </>
-          )}
+            );
+          })()}
 
           {activeTab === "equalizer" && (
-            <div className="eq-card">
-              <div className="section-header">
-                <h2 className="section-title">Equalizer & Filters</h2>
-              </div>
-              <div className="preset-row">
+            <div className="console-panel view-animate">
+              <p className="eyebrow">DSP EQUALIZER</p>
+              <div className="preset-tabs">
                 {Object.keys(PRESET_VALUES).map((preset) => (
                   <button
                     key={preset}
                     type="button"
-                    className={`chip-btn ${eqPreset === preset ? "active" : ""}`}
+                    className={`preset-tab ${eqPreset === preset ? "active" : ""}`}
                     onClick={() => handlePresetChange(preset)}
                   >
                     {preset}
@@ -1010,64 +1711,66 @@ export default function App() {
           )}
 
           {activeTab === "guide" && (
-            <>
-              <div className="section-header">
+            <div className="view-animate">
+              <div className="section-header" style={{ marginBottom: 8 }}>
                 <div>
-                  <h2 className="section-title">Panduan Setup Bot (Dari Awal Sampai Jalan)</h2>
+                  <h2 className="section-title">Setup Guide</h2>
                   <p className="section-sub">
-                    Selesai {doneSteps.length} dari {SETUP_STEPS.length} langkah
+                    Panduan singkat menyiapkan dan menjalankan bot Discord di AetherBot.
                   </p>
                 </div>
               </div>
               <div className="guide-list">
-                {SETUP_STEPS.map((step, index) => {
-                  const isDone = doneSteps.includes(step.id);
-                  return (
-                    <div className={`guide-card ${isDone ? "done" : ""}`} key={step.id}>
-                      <button
-                        type="button"
-                        className="guide-check"
-                        aria-label={`Tandai ${step.title} selesai`}
-                        onClick={() => toggleGuideStep(step.id)}
-                      >
-                        {isDone ? <Check size={18} /> : index + 1}
-                      </button>
-                      <div className="guide-body">
-                        <h3>{step.title}</h3>
-                        <p>{step.desc}</p>
-                        {step.actionType === "config" && (
-                          <button
-                            type="button"
-                            className="guide-action"
-                            onClick={() => setConfigOpen(true)}
-                          >
-                            {step.actionLabel}
-                          </button>
-                        )}
-                        {step.actionType === "start" && (
-                          <button
-                            type="button"
-                            className="guide-action"
-                            onClick={async () => {
-                              if (!botOnline) {
-                                await toggleBotEngine();
-                              }
-                              setActiveTab("home");
-                            }}
-                          >
-                            {step.actionLabel}
-                          </button>
-                        )}
-                      </div>
+                {SETUP_STEPS.map((step, index) => (
+                  <div className="guide-row" key={step.id}>
+                    <span className="guide-check" aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div className="guide-body">
+                      <h3>{step.title}</h3>
+                      <p>{step.desc}</p>
+                      {step.actionType === "link" && (
+                        <a
+                          href={step.actionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="guide-action"
+                          style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
+                        >
+                          <span>{step.actionLabel}</span>
+                          <ExternalLink size={13} />
+                        </a>
+                      )}
+                      {step.actionType === "config" && (
+                        <button
+                          type="button"
+                          className="guide-action"
+                          onClick={() => setConfigOpen(true)}
+                        >
+                          {step.actionLabel}
+                        </button>
+                      )}
+                      {step.actionType === "start" && (
+                        <button
+                          type="button"
+                          className="guide-action"
+                          onClick={async () => {
+                            if (!botOnline) await toggleBotEngine();
+                            setActiveTab("home");
+                          }}
+                        >
+                          {step.actionLabel}
+                        </button>
+                      )}
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
-            </>
+            </div>
           )}
         </section>
 
-        {/* Mini-Player Bar at Bottom */}
+        {/* Liquid Glass Mini-Player Bar */}
         <div className="mini-player-dock" role="region" aria-label="Mini Player">
           <button
             type="button"
@@ -1075,36 +1778,43 @@ export default function App() {
             onClick={() => setNowPlayingExpanded(true)}
             aria-label="Buka layar penuh Now Playing"
           >
-            <div className="mini-thumb" style={{ background: currentTrack.gradient }}>
-              <Activity size={18} color="#ffffff" />
-            </div>
+            {currentTrack.thumb ? (
+              <TrackCover track={currentTrack} size={40} />
+            ) : (
+              <div
+                className={`vinyl-disc ${isPlaying ? "spinning" : ""}`}
+                style={{ width: 40, height: 40, flexShrink: 0 }}
+              >
+                <div className="vinyl-spindle" style={{ width: 6, height: 6 }} />
+              </div>
+            )}
             <div className="track-info">
               <p className="track-title">{currentTrack.title}</p>
-              <p className="track-sub">
+              <p className="track-sub mono" style={{ fontSize: 11 }}>
                 {currentTrack.artist} | {formatTime(progress)} / {currentTrack.duration}
               </p>
             </div>
           </button>
           <button
             type="button"
-            className="mini-pause-amber"
+            className="mini-pause-btn"
             aria-label={isPlaying ? "Pause" : "Play"}
             onClick={() => setIsPlaying((p) => !p)}
           >
-            {isPlaying ? <Pause size={18} /> : <Play size={18} />}
+            {isPlaying ? <Pause size={16} /> : <Play size={16} style={{ marginLeft: 1 }} />}
           </button>
           <button
             type="button"
-            className="icon-btn-44"
+            className="btn-row-icon"
             aria-label="Lagu berikutnya"
             onClick={handleSkip}
           >
-            <ChevronRight size={20} />
+            <ChevronRight size={18} />
           </button>
         </div>
       </main>
 
-      {/* Right Liquid Glass Now Playing Panel (PC) */}
+      {/* Right Now Playing Panel (PC) */}
       <aside className="right-panel" aria-label="Now Playing Panel">
         <div className="np-glass-card">{renderNowPlayingContent(false)}</div>
       </aside>
@@ -1124,15 +1834,12 @@ export default function App() {
         </button>
         <button
           type="button"
-          className="taskbar-circle"
-          aria-label="Cari atau Paste Link"
+          className={`taskbar-circle ${activeTab === "search" && !configOpen ? "active" : ""}`}
+          aria-label="Search"
           onClick={() => {
             setConfigOpen(false);
-            setActiveTab("home");
-            setTimeout(() => {
-              linkInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-              linkInputRef.current?.focus();
-            }, 50);
+            setActiveTab("search");
+            window.scrollTo({ top: 0, behavior: "smooth" });
           }}
         >
           <Search size={18} />
@@ -1169,15 +1876,91 @@ export default function App() {
         </button>
       </nav>
 
-      {/* Mobile Full-Screen Liquid Glass Now Playing Overlay */}
+      {/* Mobile Smooth Slide-Up Now Playing Sheet (Spotify-style) */}
       <div
         className={`mobile-np-overlay ${nowPlayingExpanded ? "open" : ""}`}
         role="dialog"
-        aria-modal="true"
+        aria-modal={nowPlayingExpanded}
+        aria-hidden={!nowPlayingExpanded}
         aria-label="Now Playing"
       >
         {renderNowPlayingContent(true)}
       </div>
+
+      {/* Add to Playlist Modal */}
+      {playlistPickerTrack && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Tambah ke Playlist"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPlaylistPickerTrack(null);
+          }}
+        >
+          <div className="modal-card">
+            <div className="section-header">
+              <h2 className="section-title">Tambah ke Playlist</h2>
+              <button
+                type="button"
+                className="icon-btn-44"
+                aria-label="Tutup modal playlist"
+                onClick={() => setPlaylistPickerTrack(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="picker-track-preview">
+              <TrackCover track={playlistPickerTrack} size={42} />
+              <div className="track-info">
+                <p className="track-title">{playlistPickerTrack.title}</p>
+                <p className="track-sub">{playlistPickerTrack.artist}</p>
+              </div>
+            </div>
+            <form
+              className="create-pl-row"
+              style={{ marginBottom: 4 }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                createPlaylist(newPlaylistName, playlistPickerTrack);
+              }}
+            >
+              <input
+                type="text"
+                value={newPlaylistName}
+                onChange={(e) => setNewPlaylistName(e.target.value)}
+                placeholder="Buat playlist baru & masukkan..."
+                aria-label="Buat playlist baru"
+              />
+              <button type="submit" className="queue-head-btn primary">
+                <Plus size={14} />
+              </button>
+            </form>
+            {errorMessage && (
+              <p style={{ margin: 0, fontSize: 12, color: "var(--status-danger)" }}>
+                {errorMessage}
+              </p>
+            )}
+            <div className="picker-pl-list">
+              {playlists.map((pl) => (
+                <button
+                  key={pl.id}
+                  type="button"
+                  className="track-row picker-pl-row"
+                  onClick={() => addTrackToPlaylist(pl.id, playlistPickerTrack)}
+                >
+                  <TrackCover track={{ id: pl.id, title: pl.name, thumb: pl.cover }} size={38} />
+                  <div className="track-info" style={{ textAlign: "left" }}>
+                    <p className="track-title">{pl.name}</p>
+                    <p className="track-sub">{(pl.tracks || []).length} lagu</p>
+                  </div>
+                  <Plus size={16} color="#92929f" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Bot Config Modal */}
       {configOpen && (
@@ -1230,7 +2013,7 @@ export default function App() {
                 onChange={(e) => setVoiceChannel(e.target.value)}
               />
             </div>
-            <button type="submit" className="btn-play-link" style={{ width: "100%" }}>
+            <button type="submit" className="btn-power offline" style={{ width: "100%" }}>
               Simpan Konfigurasi
             </button>
           </form>
